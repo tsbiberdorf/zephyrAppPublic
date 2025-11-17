@@ -7,20 +7,20 @@
 			"command": "powershell",
 			"args": [
 				"-Command",
-				"& ${workspaceFolder}/../../.venv/Scripts/Activate.ps1; cd ${workspaceFolder}/../../zephyrproject; west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo ../apps-public/nucleoL476_USART3Echo"
+				"& ${workspaceFolder}/../../.venv/Scripts/Activate.ps1; cd ${workspaceFolder}/../../zephyrproject; west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo ../apps-public/nucleoL476_USART3Echo -- -GNinja"
 			],
 			"windows": {
 				"command": "powershell",
 				"args": [
 					"-Command",
-					"& ${workspaceFolder}/../../.venv/Scripts/Activate.ps1; cd ${workspaceFolder}/../../zephyrproject; west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo ../apps-public/nucleoL476_USART3Echo"
+					"& ${workspaceFolder}/../../.venv/Scripts/Activate.ps1; cd ${workspaceFolder}/../../zephyrproject; west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo ../apps-public/nucleoL476_USART3Echo -- -GNinja"
 				]
 			},
 			"linux": {
 				"command": "bash",
 				"args": [
 					"-c",
-					"source ${workspaceFolder}/../../.venv/bin/activate && cd ${workspaceFolder}/../../zephyrproject && west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo ../apps-public/nucleoL476_USART3Echo"
+					"source ${workspaceFolder}/../../.venv/bin/activate && cd ${workspaceFolder}/../../zephyrproject && west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo ../apps-public/nucleoL476_USART3Echo -- -GNinja"
 				]
 			},
 			"group": {
@@ -42,20 +42,20 @@
 			"command": "powershell",
 			"args": [
 				"-Command",
-				"& ${workspaceFolder}/../../.venv/Scripts/Activate.ps1; cd ${workspaceFolder}/../../zephyrproject; west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo --pristine ../apps-public/nucleoL476_USART3Echo"
+				"& ${workspaceFolder}/../../.venv/Scripts/Activate.ps1; cd ${workspaceFolder}/../../zephyrproject; west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo --pristine ../apps-public/nucleoL476_USART3Echo -- -GNinja"
 			],
 			"windows": {
 				"command": "powershell",
 				"args": [
 					"-Command",
-					"& ${workspaceFolder}/../../.venv/Scripts/Activate.ps1; cd ${workspaceFolder}/../../zephyrproject; west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo --pristine ../apps-public/nucleoL476_USART3Echo"
+					"& ${workspaceFolder}/../../.venv/Scripts/Activate.ps1; cd ${workspaceFolder}/../../zephyrproject; west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo --pristine ../apps-public/nucleoL476_USART3Echo -- -GNinja"
 				]
 			},
 			"linux": {
 				"command": "bash",
 				"args": [
 					"-c",
-					"source ${workspaceFolder}/../../.venv/bin/activate && cd ${workspaceFolder}/../../zephyrproject && west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo --pristine ../apps-public/nucleoL476_USART3Echo"
+					"source ${workspaceFolder}/../../.venv/bin/activate && cd ${workspaceFolder}/../../zephyrproject && west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo --pristine ../apps-public/nucleoL476_USART3Echo -- -GNinja"
 				]
 			},
 			"group": "build",
@@ -156,20 +156,20 @@
 			"command": "powershell",
 			"args": [
 				"-Command",
-				"& ${workspaceFolder}/../../.venv/Scripts/Activate.ps1; cd ${workspaceFolder}/../../zephyrproject; west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo ../apps-public/nucleoL476_USART3Echo -- -DCMAKE_BUILD_TYPE=Debug"
+				"& ${workspaceFolder}/../../.venv/Scripts/Activate.ps1; cd ${workspaceFolder}/../../zephyrproject; west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo ../apps-public/nucleoL476_USART3Echo -- -GNinja -DCMAKE_BUILD_TYPE=Debug -DNO_BUILD_TYPE_WARNING=TRUE"
 			],
 			"windows": {
 				"command": "powershell",
 				"args": [
 					"-Command",
-					"& ${workspaceFolder}/../../.venv/Scripts/Activate.ps1; cd ${workspaceFolder}/../../zephyrproject; west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo ../apps-public/nucleoL476_USART3Echo -- -DCMAKE_BUILD_TYPE=Debug"
+					"& ${workspaceFolder}/../../.venv/Scripts/Activate.ps1; cd ${workspaceFolder}/../../zephyrproject; west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo ../apps-public/nucleoL476_USART3Echo -- -GNinja -DCMAKE_BUILD_TYPE=Debug -DNO_BUILD_TYPE_WARNING=TRUE"
 				]
 			},
 			"linux": {
 				"command": "bash",
 				"args": [
 					"-c",
-					"source ${workspaceFolder}/../../.venv/bin/activate && cd ${workspaceFolder}/../../zephyrproject && west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo ../apps-public/nucleoL476_USART3Echo -- -DCMAKE_BUILD_TYPE=Debug"
+					"source ${workspaceFolder}/../../.venv/bin/activate && cd ${workspaceFolder}/../../zephyrproject && west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo ../apps-public/nucleoL476_USART3Echo -- -GNinja -DCMAKE_BUILD_TYPE=Debug -DNO_BUILD_TYPE_WARNING=TRUE"
 				]
 			},
 			"group": "build",

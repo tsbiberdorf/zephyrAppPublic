@@ -4,6 +4,9 @@
  *
  * Board overlay file for Nucleo L476RG
  * Enables USART3 with default pins PB10 (TX) and PB11 (RX)
+ *
+ * Note: SPI1 is configured via bare-metal register access in spiHandler.c
+ * Pins: PA5 (SCK), PA6 (MISO), PA7 (MOSI) as AF5, PB6 (CS) as GPIO
  */
 
 &usart3 {

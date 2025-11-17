@@ -10,4 +10,6 @@ target_sources(app PRIVATE
 	src/gpioHandler.c
 	src/shellCommands.c
 	src/dvkUart.c
+	src/spiHandler.c
+	src/w25q128.c
 )
