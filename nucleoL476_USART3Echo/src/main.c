@@ -20,6 +20,12 @@ int main(void)
 		return -1;
 	}
 
+	/* Initialize voltOE GPIO */
+	ret = gpioVoltOEInit();
+	if (ret < 0) {
+		return -1;
+	}
+
 	/* Initialize shell commands */
 	shellCommandsInit();
 

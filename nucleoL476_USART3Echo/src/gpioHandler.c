@@ -16,6 +16,10 @@
  */
 static const struct gpio_dt_spec ledGpio = GPIO_DT_SPEC_GET(LED0_NODE, gpios);
 
+/* voltOE GPIO on PA9 - using device pointer directly */
+static const struct device *voltOEPort = DEVICE_DT_GET(DT_NODELABEL(gpioa));
+static bool voltOEState = false;
+
 /* Global LED state */
 static enum LedMode currentMode = LED_MODE_FLASHING;
 static int flashPeriodMs = 1000;
@@ -64,6 +68,54 @@ void gpioHandlerSetFlashPeriod(int periodMs)
 int gpioHandlerGetFlashPeriod(void)
 {
 	return flashPeriodMs;
+}
+
+/* voltOE GPIO functions */
+int gpioVoltOEInit(void)
+{
+	int ret;
+	const gpio_pin_t pin = 9;  /* PA9 */
+
+	if (!device_is_ready(voltOEPort)) {
+		printk("Error: voltOE GPIO device not ready\n");
+		return -1;
+	}
+
+	ret = gpio_pin_configure(voltOEPort, pin, GPIO_OUTPUT_INACTIVE);
+	if (ret < 0) {
+		printk("Error: Failed to configure voltOE GPIO\n");
+		return -1;
+	}
+
+	/* Initialize to LOW (GND) */
+	ret = gpio_pin_set(voltOEPort, pin, 0);
+	if (ret < 0) {
+		printk("Error: Failed to set voltOE GPIO to LOW\n");
+		return -1;
+	}
+
+	voltOEState = false;
+	printk("voltOE GPIO initialized: PA9, initial state LOW\n");
+	return 0;
+}
+
+void gpioVoltOEOn(void)
+{
+	const gpio_pin_t pin = 9;  /* PA9 */
+	gpio_pin_set(voltOEPort, pin, 1);
+	voltOEState = true;
+}
+
+void gpioVoltOEOff(void)
+{
+	const gpio_pin_t pin = 9;  /* PA9 */
+	gpio_pin_set(voltOEPort, pin, 0);
+	voltOEState = false;
+}
+
+int gpioVoltOEGetState(void)
+{
+	return voltOEState ? 1 : 0;
 }
 
 /* LED control thread */

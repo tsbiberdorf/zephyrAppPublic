@@ -406,6 +406,38 @@ SHELL_STATIC_SUBCMD_SET_CREATE(flashCommands,
 
 SHELL_CMD_REGISTER(flash, &flashCommands, "W25Q128 Flash commands", NULL);
 
+/* ===== voltOE Commands ===== */
+
+/* Shell command: oeOn */
+static int cmdOeOn(const struct shell *sh, size_t argc, char **argv)
+{
+	gpioVoltOEOn();
+	shell_print(sh, "voltOE set to HIGH (3.3V)");
+	return 0;
+}
+
+/* Shell command: oeOff */
+static int cmdOeOff(const struct shell *sh, size_t argc, char **argv)
+{
+	gpioVoltOEOff();
+	shell_print(sh, "voltOE set to LOW (GND)");
+	return 0;
+}
+
+/* Shell command: oeStatus */
+static int cmdOeStatus(const struct shell *sh, size_t argc, char **argv)
+{
+	int state = gpioVoltOEGetState();
+	shell_print(sh, "voltOE (PA9) state: %s (%s)",
+		    state ? "HIGH" : "LOW",
+		    state ? "3.3V" : "GND");
+	return 0;
+}
+
+SHELL_CMD_REGISTER(oeOn, NULL, "Set voltOE (PA9) HIGH (3.3V)", cmdOeOn);
+SHELL_CMD_REGISTER(oeOff, NULL, "Set voltOE (PA9) LOW (GND)", cmdOeOff);
+SHELL_CMD_REGISTER(oeStatus, NULL, "Show voltOE (PA9) status", cmdOeStatus);
+
 void shellCommandsInit(void)
 {
 	/* Shell commands are automatically registered via SHELL_CMD_REGISTER macro */

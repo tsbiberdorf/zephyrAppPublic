@@ -51,4 +51,26 @@ int gpioHandlerGetFlashPeriod(void);
  */
 void ledControlThread(void);
 
+/**
+ * @brief Initialize the voltOE GPIO pin (PA9)
+ * @return 0 on success, negative error code on failure
+ */
+int gpioVoltOEInit(void);
+
+/**
+ * @brief Set voltOE pin HIGH (3.3V)
+ */
+void gpioVoltOEOn(void);
+
+/**
+ * @brief Set voltOE pin LOW (GND)
+ */
+void gpioVoltOEOff(void);
+
+/**
+ * @brief Get the current state of voltOE pin
+ * @return 1 if HIGH, 0 if LOW
+ */
+int gpioVoltOEGetState(void);
+
 #endif /* GPIO_HANDLER_H */
