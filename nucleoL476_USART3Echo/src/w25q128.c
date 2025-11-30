@@ -45,7 +45,7 @@ int w25q128_init(void)
 
 	/* Release from power-down in case it was in that state */
 	uint8_t cmd = W25Q128_CMD_RELEASE_POWER_DOWN;
-	ret = spiHandlerSend(&cmd, 1);
+	ret = spiHandlerSend(SPI_CS_FLASH, &cmd, 1);
 	if (ret < 0) {
 		return ret;
 	}
@@ -62,7 +62,7 @@ int w25q128_read_jedec_id(uint8_t *manufacturer, uint16_t *device_id)
 	uint8_t rx_buf[4];
 	int ret;
 
-	ret = spiHandlerTransfer(tx_buf, rx_buf, sizeof(tx_buf));
+	ret = spiHandlerTransfer(SPI_CS_FLASH, tx_buf, rx_buf, sizeof(tx_buf));
 	if (ret < 0) {
 		return ret;
 	}
@@ -79,7 +79,7 @@ int w25q128_read_status(void)
 	uint8_t rx_buf[2];
 	int ret;
 
-	ret = spiHandlerTransfer(tx_buf, rx_buf, sizeof(tx_buf));
+	ret = spiHandlerTransfer(SPI_CS_FLASH, tx_buf, rx_buf, sizeof(tx_buf));
 	if (ret < 0) {
 		return ret;
 	}
@@ -116,7 +116,7 @@ int w25q128_write_enable(void)
 	uint8_t cmd = W25Q128_CMD_WRITE_ENABLE;
 	int ret;
 
-	ret = spiHandlerSend(&cmd, 1);
+	ret = spiHandlerSend(SPI_CS_FLASH, &cmd, 1);
 	if (ret < 0) {
 		return ret;
 	}
@@ -138,7 +138,7 @@ int w25q128_write_enable(void)
 int w25q128_write_disable(void)
 {
 	uint8_t cmd = W25Q128_CMD_WRITE_DISABLE;
-	return spiHandlerSend(&cmd, 1);
+	return spiHandlerSend(SPI_CS_FLASH, &cmd, 1);
 }
 
 int w25q128_read(uint32_t addr, uint8_t *buf, size_t len)
@@ -187,7 +187,7 @@ int w25q128_read(uint32_t addr, uint8_t *buf, size_t len)
 			tx_buf[3] = (addr + offset) & 0xFF;
 			memset(&tx_buf[4], 0x00, chunk_size);
 
-			ret = spiHandlerTransfer(tx_buf, rx_buf, 4 + chunk_size);
+			ret = spiHandlerTransfer(SPI_CS_FLASH, tx_buf, rx_buf, 4 + chunk_size);
 			if (ret < 0) {
 				return ret;
 			}
@@ -201,7 +201,7 @@ int w25q128_read(uint32_t addr, uint8_t *buf, size_t len)
 			tx_buf[3] = (addr + offset) & 0xFF;
 			memset(&tx_buf[4], 0x00, chunk_size);
 
-			ret = spiHandlerTransfer(tx_buf, rx_buf, 4 + chunk_size);
+			ret = spiHandlerTransfer(SPI_CS_FLASH, tx_buf, rx_buf, 4 + chunk_size);
 			if (ret < 0) {
 				return ret;
 			}
@@ -257,7 +257,7 @@ int w25q128_page_program(uint32_t addr, const uint8_t *buf, size_t len)
 	memcpy(&cmd[4], buf, len);
 
 	/* Send command */
-	ret = spiHandlerSend(cmd, 4 + len);
+	ret = spiHandlerSend(SPI_CS_FLASH, cmd, 4 + len);
 	if (ret < 0) {
 		return ret;
 	}
@@ -300,7 +300,7 @@ int w25q128_sector_erase(uint32_t addr)
 	cmd[3] = addr & 0xFF;
 
 	/* Send command */
-	ret = spiHandlerSend(cmd, sizeof(cmd));
+	ret = spiHandlerSend(SPI_CS_FLASH, cmd, sizeof(cmd));
 	if (ret < 0) {
 		return ret;
 	}
@@ -343,7 +343,7 @@ int w25q128_block_erase_64k(uint32_t addr)
 	cmd[3] = addr & 0xFF;
 
 	/* Send command */
-	ret = spiHandlerSend(cmd, sizeof(cmd));
+	ret = spiHandlerSend(SPI_CS_FLASH, cmd, sizeof(cmd));
 	if (ret < 0) {
 		return ret;
 	}
@@ -375,7 +375,7 @@ int w25q128_chip_erase(void)
 	}
 
 	/* Send command */
-	ret = spiHandlerSend(&cmd, 1);
+	ret = spiHandlerSend(SPI_CS_FLASH, &cmd, 1);
 	if (ret < 0) {
 		return ret;
 	}
@@ -399,14 +399,14 @@ int w25q128_reset(void)
 
 	/* Enable Reset */
 	cmd = W25Q128_CMD_ENABLE_RESET;
-	ret = spiHandlerSend(&cmd, 1);
+	ret = spiHandlerSend(SPI_CS_FLASH, &cmd, 1);
 	if (ret < 0) {
 		return ret;
 	}
 
 	/* Reset */
 	cmd = W25Q128_CMD_RESET;
-	ret = spiHandlerSend(&cmd, 1);
+	ret = spiHandlerSend(SPI_CS_FLASH, &cmd, 1);
 	if (ret < 0) {
 		return ret;
 	}

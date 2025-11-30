@@ -79,10 +79,13 @@ LOG_MODULE_REGISTER(spi_handler, LOG_LEVEL_DBG);
 #define RCC_AHB2ENR_GPIOAEN (1 << 0)
 #define RCC_AHB2ENR_GPIOBEN (1 << 1)
 
-/* CS Pin - PB6 */
-#define CS_FLASH              6
-#define CS_FLASH_DISABLE()           do { GPIOB_BSRR = (1 << CS_FLASH); __DSB(); } while(0)
-#define CS_FLASH_ENABLE()            do { GPIOB_BSRR = (1 << (CS_FLASH + 16)); __DSB(); } while(0)
+/* CS Pins - PB6 (Flash) and PB5 (Motor) */
+#define CS_FLASH_PIN              6
+#define CS_MOTOR_PIN              5
+#define CS_FLASH_DISABLE()        do { GPIOB_BSRR = (1 << CS_FLASH_PIN); __DSB(); } while(0)
+#define CS_FLASH_ENABLE()         do { GPIOB_BSRR = (1 << (CS_FLASH_PIN + 16)); __DSB(); } while(0)
+#define CS_MOTOR_DISABLE()        do { GPIOB_BSRR = (1 << CS_MOTOR_PIN); __DSB(); } while(0)
+#define CS_MOTOR_ENABLE()         do { GPIOB_BSRR = (1 << (CS_MOTOR_PIN + 16)); __DSB(); } while(0)
 
 int spiHandlerInit(void)
 {
@@ -119,13 +122,21 @@ int spiHandlerInit(void)
 	GPIOA_OTYPER &= ~(1 << 7);
 	GPIOA_PUPDR &= ~(3 << (7 * 2));
 
-	/* Configure PB6 as GPIO output for CS */
+	/* Configure PB6 as GPIO output for CS_FLASH */
 	GPIOB_MODER &= ~(3 << (6 * 2));  /* Clear mode bits */
 	GPIOB_MODER |= (1 << (6 * 2));   /* General purpose output */
 	GPIOB_OTYPER &= ~(1 << 6);       /* Push-pull */
 	GPIOB_OSPEEDR |= (3 << (6 * 2)); /* High speed */
 	GPIOB_PUPDR &= ~(3 << (6 * 2));  /* No pull */
-	CS_FLASH_DISABLE();                        /* CS idle high */
+	CS_FLASH_DISABLE();              /* CS idle high */
+
+	/* Configure PB5 as GPIO output for CS_MOTOR */
+	GPIOB_MODER &= ~(3 << (5 * 2));  /* Clear mode bits */
+	GPIOB_MODER |= (1 << (5 * 2));   /* General purpose output */
+	GPIOB_OTYPER &= ~(1 << 5);       /* Push-pull */
+	GPIOB_OSPEEDR |= (3 << (5 * 2)); /* High speed */
+	GPIOB_PUPDR &= ~(3 << (5 * 2));  /* No pull */
+	CS_MOTOR_DISABLE();              /* CS idle high */
 
 	/* Configure SPI1 */
 	SPI1_CR1 = 0; /* Reset */
@@ -149,13 +160,32 @@ int spiHandlerInit(void)
 	SPI1_CR1 |= SPI_CR1_SPE;
 
 	printk("SPI1 Bare-metal initialization complete\n");
-	printk("  Pins: PA5 (SCK), PA6 (MISO), PA7 (MOSI), PB6 (CS)\n");
+	printk("  Pins: PA5 (SCK), PA6 (MISO), PA7 (MOSI)\n");
+	printk("  CS Pins: PB6 (CS_FLASH), PB5 (CS_MOTOR)\n");
 	printk("  Mode: Master, CPOL=0, CPHA=0, MSB first\n");
 	printk("  CR1: 0x%08X\n", SPI1_CR1);
 	printk("  CR2: 0x%08X\n", SPI1_CR2);
 	printk("  SR:  0x%08X\n", SPI1_SR);
 
 	return 0;
+}
+
+static inline void csEnable(spi_cs_pin_t cs_pin)
+{
+	if (cs_pin == SPI_CS_FLASH) {
+		CS_FLASH_ENABLE();
+	} else if (cs_pin == SPI_CS_MOTOR) {
+		CS_MOTOR_ENABLE();
+	}
+}
+
+static inline void csDisable(spi_cs_pin_t cs_pin)
+{
+	if (cs_pin == SPI_CS_FLASH) {
+		CS_FLASH_DISABLE();
+	} else if (cs_pin == SPI_CS_MOTOR) {
+		CS_MOTOR_DISABLE();
+	}
 }
 
 static uint8_t spi_transfer_byte(uint8_t data)
@@ -177,10 +207,10 @@ static uint8_t spi_transfer_byte(uint8_t data)
 	return *(volatile uint8_t *)&SPI1_DR;
 }
 
-int spiHandlerSend(const uint8_t *tx_data, size_t len)
+int spiHandlerSend(spi_cs_pin_t cs_pin, const uint8_t *tx_data, size_t len)
 {
 	/* Assert CS (active low) */
-	CS_FLASH_ENABLE();
+	csEnable(cs_pin);
 
 	/* Send each byte */
 	for (size_t i = 0; i < len; i++) {
@@ -188,15 +218,15 @@ int spiHandlerSend(const uint8_t *tx_data, size_t len)
 	}
 
 	/* Deassert CS - transfer complete after last byte RXNE */
-	CS_FLASH_DISABLE();
+	csDisable(cs_pin);
 
 	return 0;
 }
 
-int spiHandlerReceive(uint8_t *rx_data, size_t len)
+int spiHandlerReceive(spi_cs_pin_t cs_pin, uint8_t *rx_data, size_t len)
 {
 	/* Assert CS */
-	CS_FLASH_ENABLE();
+	csEnable(cs_pin);
 
 	/* Receive each byte (send dummy 0xFF) */
 	for (size_t i = 0; i < len; i++) {
@@ -204,15 +234,15 @@ int spiHandlerReceive(uint8_t *rx_data, size_t len)
 	}
 
 	/* Deassert CS - transfer complete after last byte RXNE */
-	CS_FLASH_DISABLE();
+	csDisable(cs_pin);
 
 	return 0;
 }
 
-int spiHandlerTransfer(const uint8_t *tx_data, uint8_t *rx_data, size_t len)
+int spiHandlerTransfer(spi_cs_pin_t cs_pin, const uint8_t *tx_data, uint8_t *rx_data, size_t len)
 {
 	/* Assert CS */
-	CS_FLASH_ENABLE();
+	csEnable(cs_pin);
 
 	/* Transfer each byte */
 	for (size_t i = 0; i < len; i++) {
@@ -220,7 +250,7 @@ int spiHandlerTransfer(const uint8_t *tx_data, uint8_t *rx_data, size_t len)
 	}
 
 	/* Deassert CS - transfer complete after last byte RXNE */
-	CS_FLASH_DISABLE();
+	csDisable(cs_pin);
 
 	return 0;
 }
@@ -242,8 +272,8 @@ int spiHandlerLoopbackTest(void)
 	printk("Starting SPI loopback test...\n");
 	printk("Note: For loopback test, connect PA7 (MOSI) to PA6 (MISO)\n");
 
-	/* Perform transfer */
-	ret = spiHandlerTransfer(tx_data, rx_data, sizeof(tx_data));
+	/* Perform transfer using CS_FLASH */
+	ret = spiHandlerTransfer(SPI_CS_FLASH, tx_data, rx_data, sizeof(tx_data));
 	if (ret < 0) {
 		printk("SPI transfer failed: %d\n", ret);
 		return ret;

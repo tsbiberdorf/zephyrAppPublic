@@ -94,34 +94,34 @@ static int cmdVersion(const struct shell *sh, size_t argc, char **argv)
 
 SHELL_CMD_REGISTER(version, NULL, "Code Version", cmdVersion);
 
-/* Shell command: spi test */
-static int cmdSpiTest(const struct shell *sh, size_t argc, char **argv)
+/* Shell command: spi_flash test */
+static int cmdSpiFlashTest(const struct shell *sh, size_t argc, char **argv)
 {
 	int ret;
 
-	shell_print(sh, "Running SPI loopback test...");
+	shell_print(sh, "Running SPI CS_FLASH loopback test...");
 	shell_print(sh, "Note: For loopback, connect PA7 (MOSI) to PA6 (MISO)");
 
 	ret = spiHandlerLoopbackTest();
 	if (ret == 0) {
-		shell_print(sh, "SPI test PASSED!");
+		shell_print(sh, "SPI CS_FLASH test PASSED!");
 	} else {
-		shell_error(sh, "SPI test FAILED (error: %d)", ret);
+		shell_error(sh, "SPI CS_FLASH test FAILED (error: %d)", ret);
 	}
 
 	return ret;
 }
 
-/* Shell command: spi send <hex bytes> */
-static int cmdSpiSend(const struct shell *sh, size_t argc, char **argv)
+/* Shell command: spi_flash send <hex bytes> */
+static int cmdSpiFlashSend(const struct shell *sh, size_t argc, char **argv)
 {
 	uint8_t tx_data[64];
 	size_t len = 0;
 	int ret;
 
 	if (argc < 2) {
-		shell_error(sh, "Usage: spi send <hex_byte1> [hex_byte2] ...");
-		shell_print(sh, "Example: spi send 0x01 0x02 0x03");
+		shell_error(sh, "Usage: spi_flash send <hex_byte1> [hex_byte2] ...");
+		shell_print(sh, "Example: spi_flash send 0x01 0x02 0x03");
 		return -1;
 	}
 
@@ -130,16 +130,16 @@ static int cmdSpiSend(const struct shell *sh, size_t argc, char **argv)
 		tx_data[len++] = (uint8_t)strtol(argv[i], NULL, 16);
 	}
 
-	ret = spiHandlerSend(tx_data, len);
+	ret = spiHandlerSend(SPI_CS_FLASH, tx_data, len);
 	if (ret != 0) {
-		shell_error(sh, "SPI send failed (error: %d)", ret);
+		shell_error(sh, "SPI CS_FLASH send failed (error: %d)", ret);
 	}
 
 	return ret;
 }
 
-/* Shell command: spi transfer <hex bytes> */
-static int cmdSpiTransfer(const struct shell *sh, size_t argc, char **argv)
+/* Shell command: spi_flash transfer <hex bytes> */
+static int cmdSpiFlashTransfer(const struct shell *sh, size_t argc, char **argv)
 {
 	uint8_t tx_data[64];
 	uint8_t rx_data[64];
@@ -147,8 +147,8 @@ static int cmdSpiTransfer(const struct shell *sh, size_t argc, char **argv)
 	int ret;
 
 	if (argc < 2) {
-		shell_error(sh, "Usage: spi transfer <hex_byte1> [hex_byte2] ...");
-		shell_print(sh, "Example: spi transfer 0x01 0x02 0x03");
+		shell_error(sh, "Usage: spi_flash transfer <hex_byte1> [hex_byte2] ...");
+		shell_print(sh, "Example: spi_flash transfer 0x01 0x02 0x03");
 		return -1;
 	}
 
@@ -159,9 +159,9 @@ static int cmdSpiTransfer(const struct shell *sh, size_t argc, char **argv)
 
 	memset(rx_data, 0, sizeof(rx_data));
 
-	shell_print(sh, "Transferring %d bytes over SPI...", len);
+	shell_print(sh, "Transferring %d bytes over SPI CS_FLASH...", len);
 
-	ret = spiHandlerTransfer(tx_data, rx_data, len);
+	ret = spiHandlerTransfer(SPI_CS_FLASH, tx_data, rx_data, len);
 	if (ret == 0) {
 		shell_print(sh, "Transfer successful");
 		shell_print(sh, "Sent:     ");
@@ -175,34 +175,35 @@ static int cmdSpiTransfer(const struct shell *sh, size_t argc, char **argv)
 		}
 		shell_print(sh, "");
 	} else {
-		shell_error(sh, "SPI transfer failed (error: %d)", ret);
+		shell_error(sh, "SPI CS_FLASH transfer failed (error: %d)", ret);
 	}
 
 	return ret;
 }
 
-/* Shell command: spi info */
-static int cmdSpiInfo(const struct shell *sh, size_t argc, char **argv)
+/* Shell command: spi_flash info */
+static int cmdSpiFlashInfo(const struct shell *sh, size_t argc, char **argv)
 {
-	shell_print(sh, "SPI1 Configuration:");
-	shell_print(sh, "  Pins: PA5 (SCK), PA6 (MISO), PA7 (MOSI), PB6 (CS)");
-	shell_print(sh, "  Frequency: 1 MHz");
-	shell_print(sh, "  Mode: Master, MSB first, 8-bit");
+	shell_print(sh, "SPI1 CS_FLASH Configuration:");
+	shell_print(sh, "  Pins: PA5 (SCK), PA6 (MISO), PA7 (MOSI)");
+	shell_print(sh, "  CS Pin: PB6 (CS_FLASH)");
+	shell_print(sh, "  Frequency: ~5 MHz");
+	shell_print(sh, "  Mode: Master, MSB first, 8-bit, CPOL=0, CPHA=0");
 	shell_print(sh, "");
-	shell_print(sh, "Quick test: spi send 0xAA");
+	shell_print(sh, "Quick test: spi_flash send 0xAA");
 	return 0;
 }
 
-/* Register SPI shell commands */
-SHELL_STATIC_SUBCMD_SET_CREATE(spiCommands,
-	SHELL_CMD(info, NULL, "Show SPI configuration", cmdSpiInfo),
-	SHELL_CMD(test, NULL, "Run SPI loopback test", cmdSpiTest),
-	SHELL_CMD(send, NULL, "Send data over SPI: spi send 0x01 0x02...", cmdSpiSend),
-	SHELL_CMD(transfer, NULL, "Transfer data over SPI: spi transfer 0x01 0x02...", cmdSpiTransfer),
+/* Register SPI CS_FLASH shell commands */
+SHELL_STATIC_SUBCMD_SET_CREATE(spiFlashCommands,
+	SHELL_CMD(info, NULL, "Show SPI CS_FLASH configuration", cmdSpiFlashInfo),
+	SHELL_CMD(test, NULL, "Run SPI CS_FLASH loopback test", cmdSpiFlashTest),
+	SHELL_CMD(send, NULL, "Send data via CS_FLASH: spi_flash send 0x01 0x02...", cmdSpiFlashSend),
+	SHELL_CMD(transfer, NULL, "Transfer data via CS_FLASH: spi_flash transfer 0x01 0x02...", cmdSpiFlashTransfer),
 	SHELL_SUBCMD_SET_END
 );
 
-SHELL_CMD_REGISTER(spi, &spiCommands, "SPI test commands", NULL);
+SHELL_CMD_REGISTER(spi_flash, &spiFlashCommands, "SPI CS_FLASH commands", NULL);
 
 /* ===== W25Q128 Flash Commands ===== */
 
