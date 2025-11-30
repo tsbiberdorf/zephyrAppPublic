@@ -61,7 +61,33 @@
 			"showDevDebugOutput": "none"
 		},
 		{
-			"name": "Attach to Nucleo-L476RG",
+			"name": "Attach to Nucleo-L476RG (J-Link)",
+			"type": "cortex-debug",
+			"request": "attach",
+			"cwd": "${workspaceFolder}",
+			"executable": "${workspaceFolder}/../../build/nucleoL476_USART3Echo/zephyr/zephyr.elf",
+			"servertype": "jlink",
+			"serverpath": "C:/Program Files/SEGGER/JLink_V870/JLinkGDBServerCL.exe",
+			"device": "STM32L476RG",
+			"interface": "swd",
+			"svdFile": "${workspaceFolder}/../../zephyrproject/zephyr/boards/st/nucleo_l476rg/support/STM32L476.svd",
+			"showDevDebugOutput": "raw",
+			"swoConfig": {
+				"enabled": false
+			},
+			"rttConfig": {
+				"enabled": true,
+				"address": "auto",
+				"decoders": [
+					{
+						"port": 0,
+						"type": "console"
+					}
+				]
+			}
+		},
+		{
+			"name": "Attach to Nucleo-L476RG (OpenOCD)",
 			"type": "cortex-debug",
 			"request": "attach",
 			"cwd": "${workspaceFolder}",

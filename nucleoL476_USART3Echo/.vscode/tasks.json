@@ -7,20 +7,20 @@
 			"command": "powershell",
 			"args": [
 				"-Command",
-				"& ${workspaceFolder}/../../.venv/Scripts/Activate.ps1; cd ${workspaceFolder}/../../zephyrproject; west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo ../apps-public/nucleoL476_USART3Echo -- -GNinja"
+				"$jobs=$env:NUMBER_OF_PROCESSORS; & ${workspaceFolder}/../../.venv/Scripts/Activate.ps1; cd ${workspaceFolder}/../../zephyrproject; west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo ../apps-public/nucleoL476_USART3Echo --build-opt=-j$jobs -- -GNinja"
 			],
 			"windows": {
 				"command": "powershell",
 				"args": [
 					"-Command",
-					"& ${workspaceFolder}/../../.venv/Scripts/Activate.ps1; cd ${workspaceFolder}/../../zephyrproject; west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo ../apps-public/nucleoL476_USART3Echo -- -GNinja"
+					"$jobs=$env:NUMBER_OF_PROCESSORS; & ${workspaceFolder}/../../.venv/Scripts/Activate.ps1; cd ${workspaceFolder}/../../zephyrproject; west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo ../apps-public/nucleoL476_USART3Echo --build-opt=-j$jobs -- -GNinja"
 				]
 			},
 			"linux": {
 				"command": "bash",
 				"args": [
 					"-c",
-					"source ${workspaceFolder}/../../.venv/bin/activate && cd ${workspaceFolder}/../../zephyrproject && west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo ../apps-public/nucleoL476_USART3Echo -- -GNinja"
+					"source ${workspaceFolder}/../../.venv/bin/activate && cd ${workspaceFolder}/../../zephyrproject && west build -b nucleo_l476rg -d ../build/nucleoL476_USART3Echo ../apps-public/nucleoL476_USART3Echo --build-opt=-j$(nproc) -- -GNinja"
 				]
 			},
 			"group": {
@@ -99,6 +99,60 @@
 			}
 		},
 		{
+			"label": "Flash (J-Link)",
+			"type": "shell",
+			"command": "C:/Program Files/SEGGER/JLink_V870/JLink.exe",
+			"args": [
+				"-device",
+				"STM32L476RG",
+				"-if",
+				"SWD",
+				"-speed",
+				"4000",
+				"-autoconnect",
+				"1",
+				"-CommanderScript",
+				"C:/workspace/apps-public/nucleoL476_USART3Echo/.vscode/jlink_flash.jlink"
+			],
+			"windows": {
+				"command": "C:/Program Files/SEGGER/JLink_V870/JLink.exe",
+				"args": [
+					"-device",
+					"STM32L476RG",
+					"-if",
+					"SWD",
+					"-speed",
+					"4000",
+					"-autoconnect",
+					"1",
+					"-CommanderScript",
+					"C:/workspace/apps-public/nucleoL476_USART3Echo/.vscode/jlink_flash.jlink"
+				]
+			},
+			"linux": {
+				"command": "JLinkExe",
+				"args": [
+					"-device",
+					"STM32L476RG",
+					"-if",
+					"SWD",
+					"-speed",
+					"4000",
+					"-autoconnect",
+					"1",
+					"-CommanderScript",
+					"${workspaceFolder}/.vscode/jlink_flash.jlink"
+				]
+			},
+			"group": "none",
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "shared",
+				"clear": true
+			}
+		},
+		{
 			"label": "Build and Flash",
 			"type": "shell",
 			"command": "echo",
@@ -114,7 +168,7 @@
 			},
 			"dependsOn": [
 				"Build",
-				"Flash"
+				"Flash (J-Link)"
 			],
 			"dependsOrder": "sequence"
 		},

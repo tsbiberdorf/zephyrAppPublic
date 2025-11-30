@@ -1,0 +1,6 @@
+r
+h
+loadfile C:/workspace/build/nucleoL476_USART3Echo/zephyr/zephyr.hex
+r
+g
+q

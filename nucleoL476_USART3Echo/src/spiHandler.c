@@ -80,9 +80,9 @@ LOG_MODULE_REGISTER(spi_handler, LOG_LEVEL_DBG);
 #define RCC_AHB2ENR_GPIOBEN (1 << 1)
 
 /* CS Pin - PB6 */
-#define CS_PIN              6
-#define CS_HIGH()           do { GPIOB_BSRR = (1 << CS_PIN); __DSB(); } while(0)
-#define CS_LOW()            do { GPIOB_BSRR = (1 << (CS_PIN + 16)); __DSB(); } while(0)
+#define CS_FLASH              6
+#define CS_FLASH_DISABLE()           do { GPIOB_BSRR = (1 << CS_FLASH); __DSB(); } while(0)
+#define CS_FLASH_ENABLE()            do { GPIOB_BSRR = (1 << (CS_FLASH + 16)); __DSB(); } while(0)
 
 int spiHandlerInit(void)
 {
@@ -125,7 +125,7 @@ int spiHandlerInit(void)
 	GPIOB_OTYPER &= ~(1 << 6);       /* Push-pull */
 	GPIOB_OSPEEDR |= (3 << (6 * 2)); /* High speed */
 	GPIOB_PUPDR &= ~(3 << (6 * 2));  /* No pull */
-	CS_HIGH();                        /* CS idle high */
+	CS_FLASH_DISABLE();                        /* CS idle high */
 
 	/* Configure SPI1 */
 	SPI1_CR1 = 0; /* Reset */
@@ -180,7 +180,7 @@ static uint8_t spi_transfer_byte(uint8_t data)
 int spiHandlerSend(const uint8_t *tx_data, size_t len)
 {
 	/* Assert CS (active low) */
-	CS_LOW();
+	CS_FLASH_ENABLE();
 
 	/* Send each byte */
 	for (size_t i = 0; i < len; i++) {
@@ -188,7 +188,7 @@ int spiHandlerSend(const uint8_t *tx_data, size_t len)
 	}
 
 	/* Deassert CS - transfer complete after last byte RXNE */
-	CS_HIGH();
+	CS_FLASH_DISABLE();
 
 	return 0;
 }
@@ -196,7 +196,7 @@ int spiHandlerSend(const uint8_t *tx_data, size_t len)
 int spiHandlerReceive(uint8_t *rx_data, size_t len)
 {
 	/* Assert CS */
-	CS_LOW();
+	CS_FLASH_ENABLE();
 
 	/* Receive each byte (send dummy 0xFF) */
 	for (size_t i = 0; i < len; i++) {
@@ -204,7 +204,7 @@ int spiHandlerReceive(uint8_t *rx_data, size_t len)
 	}
 
 	/* Deassert CS - transfer complete after last byte RXNE */
-	CS_HIGH();
+	CS_FLASH_DISABLE();
 
 	return 0;
 }
@@ -212,7 +212,7 @@ int spiHandlerReceive(uint8_t *rx_data, size_t len)
 int spiHandlerTransfer(const uint8_t *tx_data, uint8_t *rx_data, size_t len)
 {
 	/* Assert CS */
-	CS_LOW();
+	CS_FLASH_ENABLE();
 
 	/* Transfer each byte */
 	for (size_t i = 0; i < len; i++) {
@@ -220,7 +220,7 @@ int spiHandlerTransfer(const uint8_t *tx_data, uint8_t *rx_data, size_t len)
 	}
 
 	/* Deassert CS - transfer complete after last byte RXNE */
-	CS_HIGH();
+	CS_FLASH_DISABLE();
 
 	return 0;
 }
