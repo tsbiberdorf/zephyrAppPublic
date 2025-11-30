@@ -12,4 +12,5 @@ target_sources(app PRIVATE
 	src/dvkUart.c
 	src/spiHandler.c
 	src/w25q128.c
+	src/tmc2130.c
 )

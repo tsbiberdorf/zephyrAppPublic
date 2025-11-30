@@ -7,6 +7,7 @@
 #include "gpioHandler.h"
 #include "spiHandler.h"
 #include "w25q128.h"
+#include "tmc2130.h"
 #include <zephyr/shell/shell.h>
 #include <stdlib.h>
 #include "main.h"
@@ -406,6 +407,26 @@ SHELL_STATIC_SUBCMD_SET_CREATE(flashCommands,
 );
 
 SHELL_CMD_REGISTER(flash, &flashCommands, "W25Q128 Flash commands", NULL);
+
+/* Shell command: flash reset */
+static int cmdMotorTest(const struct shell *sh, size_t argc, char **argv)
+{
+	int ret = tmc2130SpiTest();
+	if (ret == 0) {
+		shell_print(sh, "Flash reset successfully");
+	} else {
+		shell_error(sh, "Flash reset failed: %d", ret);
+	}
+	return ret;
+}
+
+/* Register TMC2130 Stepper motor commands*/
+SHELL_STATIC_SUBCMD_SET_CREATE(motorCommands,
+	SHELL_CMD(test, NULL, "test Spi Flash", cmdMotorTest),
+	SHELL_SUBCMD_SET_END
+);
+
+SHELL_CMD_REGISTER(motor, &motorCommands, "TMC2130 Motor commands", NULL);
 
 /* ===== voltOE Commands ===== */
 
