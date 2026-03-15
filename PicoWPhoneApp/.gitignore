@@ -1,0 +1,34 @@
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+
+# Android
+*.iml
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.attic/
+.gradle/
+local.properties
+**/android/**/gradle-wrapper.jar
+**/android/.gradle/
+**/android/captures/
+**/android/gradlew
+**/android/gradlew.bat
+**/android/key.properties
+*.jks
+
+# IDE
+.idea/
+.vscode/*.code-workspace
+
+# Generated
+*.g.dart
+*.freezed.dart

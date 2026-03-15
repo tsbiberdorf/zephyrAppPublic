@@ -1,0 +1,86 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Build",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-Command",
+				"$jobs=$env:NUMBER_OF_PROCESSORS; & ${workspaceFolder}/../../.venv/Scripts/Activate.ps1; cd ${workspaceFolder}/../../zephyrproject; west build -b rpi_pico/rp2040/w -d ../build/RPiPicoW ../apps-public/RPiPicoW --build-opt=-j$jobs -- -GNinja -DEXTRA_CONF_FILE=overlay-rpi4.conf"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"windows": {
+				"command": "powershell",
+				"args": [
+					"-Command",
+					"$jobs=$env:NUMBER_OF_PROCESSORS; & ${workspaceFolder}/../../.venv/Scripts/Activate.ps1; cd ${workspaceFolder}/../../zephyrproject; west build -b rpi_pico/rp2040/w -d ../build/RPiPicoW ../apps-public/RPiPicoW --build-opt=-j$jobs -- -GNinja -DEXTRA_CONF_FILE=overlay-rpi4.conf"
+				]
+			},
+			"linux": {
+				"command": "bash",
+				"args": [
+					"-c",
+					"source ${workspaceFolder}/../../.venv/bin/activate && cd ${workspaceFolder}/../../zephyrproject && west build -b rpi_pico/rp2040/w -d ../build/RPiPicoW ../apps-public/RPiPicoW --build-opt=-j$(nproc) -- -GNinja -DEXTRA_CONF_FILE=overlay-rpi4.conf"
+				]
+			},
+			"group": { "kind": "build", "isDefault": true },
+			"problemMatcher": ["$gcc"],
+			"presentation": { "reveal": "always", "panel": "shared", "clear": true }
+		},
+		{
+			"label": "Clean Build",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-Command",
+				"& ${workspaceFolder}/../../.venv/Scripts/Activate.ps1; cd ${workspaceFolder}/../../zephyrproject; west build -b rpi_pico/rp2040/w -d ../build/RPiPicoW --pristine ../apps-public/RPiPicoW -- -GNinja -DEXTRA_CONF_FILE=overlay-rpi4.conf"
+			],
+			"windows": {
+				"command": "powershell",
+				"args": [
+					"-Command",
+					"& ${workspaceFolder}/../../.venv/Scripts/Activate.ps1; cd ${workspaceFolder}/../../zephyrproject; west build -b rpi_pico/rp2040/w -d ../build/RPiPicoW --pristine ../apps-public/RPiPicoW -- -GNinja -DEXTRA_CONF_FILE=overlay-rpi4.conf"
+				]
+			},
+			"linux": {
+				"command": "bash",
+				"args": [
+					"-c",
+					"source ${workspaceFolder}/../../.venv/bin/activate && cd ${workspaceFolder}/../../zephyrproject && west build -b rpi_pico/rp2040/w -d ../build/RPiPicoW --pristine ../apps-public/RPiPicoW -- -GNinja -DEXTRA_CONF_FILE=overlay-rpi4.conf"
+				]
+			},
+			"group": "build",
+			"problemMatcher": ["$gcc"],
+			"presentation": { "reveal": "always", "panel": "shared", "clear": true }
+		},
+		{
+			"label": "Flash",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-Command",
+				"& ${workspaceFolder}/../../.venv/Scripts/Activate.ps1; cd ${workspaceFolder}/../../zephyrproject; west flash -d ../build/RPiPicoW"
+			],
+			"windows": {
+				"command": "powershell",
+				"args": [
+					"-Command",
+					"& ${workspaceFolder}/../../.venv/Scripts/Activate.ps1; cd ${workspaceFolder}/../../zephyrproject; west flash -d ../build/RPiPicoW"
+				]
+			},
+			"linux": {
+				"command": "bash",
+				"args": [
+					"-c",
+					"source ${workspaceFolder}/../../.venv/bin/activate && cd ${workspaceFolder}/../../zephyrproject && west flash -d ../build/RPiPicoW"
+				]
+			},
+			"group": "none",
+			"problemMatcher": [],
+			"presentation": { "reveal": "always", "panel": "shared", "clear": true }
+		}
+	]
+}

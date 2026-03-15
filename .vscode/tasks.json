@@ -2,173 +2,214 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
-			"label": "Zephyr: Build nucleo_l476rg_blinky",
+			"label": "cliTest: Clean, Build & Flash (JLink)",
 			"type": "shell",
-			"command": ". ${workspaceFolder}/../activate.ps1; cd ${workspaceFolder}/../zephyrproject; west build -b nucleo_l476rg ../apps-public/nucleo_l476rg_blinky",
+			"command": "cd /d ${workspaceFolder}\\cliTest && west build -b nucleo_u385rg_q -p && west flash --runner jlink --speed 1000",
+			"windows": {
+				"options": {
+					"shell": {
+						"executable": "cmd.exe",
+						"args": ["/c"]
+					}
+				}
+			},
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
 			"group": {
 				"kind": "build",
 				"isDefault": true
 			},
-			"problemMatcher": [
-				"$gcc"
-			],
 			"presentation": {
 				"reveal": "always",
 				"panel": "shared",
-				"clear": true
+				"focus": true
 			},
-			"options": {
-				"shell": {
-					"executable": "powershell.exe",
-					"args": ["-NoProfile", "-Command"]
-				}
-			}
+			"problemMatcher": []
 		},
 		{
-			"label": "Zephyr: Clean Build nucleo_l476rg_blinky",
+			"label": "Install JLink runner dependency",
 			"type": "shell",
-			"command": ". ${workspaceFolder}/../activate.ps1; cd ${workspaceFolder}/../zephyrproject; west build -b nucleo_l476rg ../apps-public/nucleo_l476rg_blinky -p",
+			"command": "python -m pip install pylink-square",
+			"windows": {
+				"options": {
+					"shell": {
+						"executable": "cmd.exe",
+						"args": ["/c"]
+					}
+				}
+			},
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"presentation": {
+				"reveal": "always",
+				"panel": "shared"
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "cliTest: Flash (JLink)",
+			"type": "shell",
+			"command": "cd /d ${workspaceFolder}\\cliTest && python -m pip install pylink-square -q && west flash --runner jlink --speed 1000",
+			"windows": {
+				"options": {
+					"shell": {
+						"executable": "cmd.exe",
+						"args": ["/c"]
+					}
+				}
+			},
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"presentation": {
+				"reveal": "always",
+				"panel": "shared",
+				"focus": true
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "Program (STM32Programmer)",
+			"type": "shell",
+			"command": "powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"${workspaceFolder}\\.vscode\\Program-STM32.ps1",
+				"${workspaceFolder}\\cliTest\\build\\zephyr\\zephyr.hex"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"presentation": {
+				"reveal": "always",
+				"panel": "shared",
+				"focus": true
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "RPiPicoW: Program firmware (build + flash)",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-Command",
+				"$base = (Get-Item ${workspaceFolder}).Parent.FullName; $venvAct = \"$base\\.venv\\Scripts\\Activate.ps1\"; if (Test-Path $venvAct) { & $venvAct }; Set-Location \"$base\\zephyrproject\"; $jobs=$env:NUMBER_OF_PROCESSORS; west build -b rpi_pico/rp2040/w -d ../build/RPiPicoW ${workspaceFolder}/RPiPicoW --build-opt=-j$jobs -- -GNinja \"-DEXTRA_CONF_FILE=overlay-rpi4.conf\"; if ($LASTEXITCODE -eq 0) { west flash -d ../build/RPiPicoW --runner uf2 }"
+			],
+			"windows": {
+				"command": "powershell",
+				"args": [
+					"-Command",
+					"$base = (Get-Item ${workspaceFolder}).Parent.FullName; $venvAct = \"$base\\.venv\\Scripts\\Activate.ps1\"; if (Test-Path $venvAct) { & $venvAct }; Set-Location \"$base\\zephyrproject\"; $jobs=$env:NUMBER_OF_PROCESSORS; west build -b rpi_pico/rp2040/w -d ../build/RPiPicoW ${workspaceFolder}/RPiPicoW --build-opt=-j$jobs -- -GNinja \"-DEXTRA_CONF_FILE=overlay-rpi4.conf\"; if ($LASTEXITCODE -eq 0) { west flash -d ../build/RPiPicoW --runner uf2 }"
+				]
+			},
+			"linux": {
+				"command": "bash",
+				"args": [
+					"-c",
+					"wp=\"$(cd ${workspaceFolder}/.. && pwd)\"; [ -f \"$wp/.venv/bin/activate\" ] && . \"$wp/.venv/bin/activate\"; cd \"$wp/zephyrproject\" && west build -b rpi_pico/rp2040/w -d ../build/RPiPicoW ${workspaceFolder}/RPiPicoW --build-opt=-j$(nproc) -- -GNinja -DEXTRA_CONF_FILE=overlay-rpi4.conf && west flash -d ../build/RPiPicoW --runner uf2"
+				]
+			},
 			"group": "build",
-			"problemMatcher": [
-				"$gcc"
+			"problemMatcher": ["$gcc"],
+			"presentation": {
+				"reveal": "always",
+				"panel": "shared",
+				"clear": true,
+				"focus": true
+			}
+		},
+		{
+			"label": "RPiPicoW: Flash (bootloader mode)",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-Command",
+				"$base = (Get-Item ${workspaceFolder}).Parent.FullName; $venvAct = \"$base\\.venv\\Scripts\\Activate.ps1\"; if (Test-Path $venvAct) { & $venvAct }; Set-Location \"$base\\zephyrproject\"; west flash -d ../build/RPiPicoW --runner uf2"
 			],
+			"windows": {
+				"command": "powershell",
+				"args": [
+					"-Command",
+					"$base = (Get-Item ${workspaceFolder}).Parent.FullName; $venvAct = \"$base\\.venv\\Scripts\\Activate.ps1\"; if (Test-Path $venvAct) { & $venvAct }; Set-Location \"$base\\zephyrproject\"; west flash -d ../build/RPiPicoW --runner uf2"
+				]
+			},
+			"linux": {
+				"command": "bash",
+				"args": [
+					"-c",
+					"wp=\"$(cd ${workspaceFolder}/.. && pwd)\"; [ -f \"$wp/.venv/bin/activate\" ] && . \"$wp/.venv/bin/activate\"; cd \"$wp/zephyrproject\" && west flash -d ../build/RPiPicoW --runner uf2"
+				]
+			},
+			"problemMatcher": [],
 			"presentation": {
 				"reveal": "always",
 				"panel": "shared",
 				"clear": true
-			},
-			"options": {
-				"shell": {
-					"executable": "powershell.exe",
-					"args": ["-NoProfile", "-Command"]
-				}
 			}
 		},
 		{
-			"label": "Zephyr: Pristine Build nucleo_l476rg_blinky",
+			"label": "PicoWPhoneApp: flutter pub get",
 			"type": "shell",
-			"command": ". ${workspaceFolder}/../activate.ps1; cd ${workspaceFolder}/../zephyrproject; west build -b nucleo_l476rg ../apps-public/nucleo_l476rg_blinky --pristine",
+			"command": "cd ${workspaceFolder}/PicoWPhoneApp && flutter pub get",
 			"group": "build",
-			"problemMatcher": [
-				"$gcc"
-			],
-			"presentation": {
-				"reveal": "always",
-				"panel": "shared",
-				"clear": true
-			},
-			"options": {
-				"shell": {
-					"executable": "powershell.exe",
-					"args": ["-NoProfile", "-Command"]
-				}
-			}
+			"presentation": { "reveal": "always", "panel": "shared" },
+			"problemMatcher": []
 		},
 		{
-			"label": "Zephyr: Flash nucleo_l476rg_blinky",
+			"label": "PicoWPhoneApp: flutter run (Android)",
 			"type": "shell",
-			"command": ". ${workspaceFolder}/../activate.ps1; cd ${workspaceFolder}/../zephyrproject; west flash",
-			"group": "none",
-			"problemMatcher": [],
-			"presentation": {
-				"reveal": "always",
-				"panel": "shared",
-				"clear": false
-			},
-			"options": {
-				"shell": {
-					"executable": "powershell.exe",
-					"args": ["-NoProfile", "-Command"]
-				}
-			},
-			"dependsOn": []
-		},
-		{
-			"label": "Zephyr: Build and Flash nucleo_l476rg_blinky",
-			"dependsOrder": "sequence",
-			"dependsOn": [
-				"Zephyr: Build nucleo_l476rg_blinky",
-				"Zephyr: Flash nucleo_l476rg_blinky"
-			],
+			"command": "cd ${workspaceFolder}/PicoWPhoneApp && flutter run",
 			"group": "build",
-			"problemMatcher": [],
-			"presentation": {
-				"reveal": "always",
-				"panel": "shared",
-				"clear": true
-			}
+			"presentation": { "reveal": "always", "panel": "shared" },
+			"problemMatcher": []
 		},
 		{
-			"label": "Zephyr: Clean",
+			"label": "PicoWPhoneApp: Load on Android (e.g. S26 Ultra)",
 			"type": "shell",
-			"command": ". ${workspaceFolder}/../activate.ps1; cd ${workspaceFolder}/../zephyrproject; Remove-Item -Recurse -Force build -ErrorAction SilentlyContinue",
-			"group": "none",
-			"problemMatcher": [],
+			"command": "cd ${workspaceFolder}/PicoWPhoneApp; $out = (flutter devices 2>&1) | Out-String; if ($out -match '([A-Za-z0-9]{10,})\\s+.*android-arm') { flutter run -d $matches[1] } else { Write-Host 'No Android device found. Connect phone via USB, enable USB debugging, accept the prompt.'; flutter devices }",
+			"windows": {
+				"options": {
+					"shell": {
+						"executable": "powershell.exe",
+						"args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"]
+					}
+				}
+			},
+			"group": "build",
 			"presentation": {
 				"reveal": "always",
 				"panel": "shared",
-				"clear": false
+				"focus": true
 			},
-			"options": {
-				"shell": {
-					"executable": "powershell.exe",
-					"args": ["-NoProfile", "-Command"]
-				}
-			}
+			"problemMatcher": []
 		},
 		{
-			"label": "Zephyr: Build Size Report",
+			"label": "PicoWPhoneApp: Show connected devices",
 			"type": "shell",
-			"command": ". ${workspaceFolder}/../activate.ps1; cd ${workspaceFolder}/../zephyrproject; west build -t rom_report",
-			"group": "none",
-			"problemMatcher": [],
-			"presentation": {
-				"reveal": "always",
-				"panel": "shared",
-				"clear": true
-			},
-			"options": {
-				"shell": {
-					"executable": "powershell.exe",
-					"args": ["-NoProfile", "-Command"]
+			"command": "flutter devices",
+			"windows": {
+				"options": {
+					"shell": {
+						"executable": "powershell.exe",
+						"args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"]
+					}
 				}
-			}
+			},
+			"presentation": { "reveal": "always", "panel": "shared" },
+			"problemMatcher": []
 		},
 		{
-			"label": "Zephyr: RAM Report",
+			"label": "PicoWPhoneApp: flutter build apk",
 			"type": "shell",
-			"command": ". ${workspaceFolder}/../activate.ps1; cd ${workspaceFolder}/../zephyrproject; west build -t ram_report",
-			"group": "none",
-			"problemMatcher": [],
-			"presentation": {
-				"reveal": "always",
-				"panel": "shared",
-				"clear": true
-			},
-			"options": {
-				"shell": {
-					"executable": "powershell.exe",
-					"args": ["-NoProfile", "-Command"]
-				}
-			}
-		},
-		{
-			"label": "Zephyr: menuconfig",
-			"type": "shell",
-			"command": ". ${workspaceFolder}/../activate.ps1; cd ${workspaceFolder}/../zephyrproject; west build -t menuconfig",
-			"group": "none",
-			"problemMatcher": [],
-			"presentation": {
-				"reveal": "always",
-				"panel": "shared",
-				"clear": true
-			},
-			"options": {
-				"shell": {
-					"executable": "powershell.exe",
-					"args": ["-NoProfile", "-Command"]
-				}
-			}
+			"command": "cd ${workspaceFolder}/PicoWPhoneApp && flutter build apk",
+			"group": "build",
+			"presentation": { "reveal": "always", "panel": "shared" },
+			"problemMatcher": []
 		}
 	]
 }

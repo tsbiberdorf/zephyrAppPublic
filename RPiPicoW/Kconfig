@@ -1,0 +1,20 @@
+# RPiPicoW TCP client application options
+#
+# Must source Zephyr base Kconfig so board/driver/subsys symbols (SERIAL,
+# NETWORKING, WIFI, etc.) are defined. Without this, prj.conf and board
+# defconfig trigger "undefined symbol" Kconfig errors.
+
+config SERVER_IP_ADDR
+	string "TCP server IP address (Raspberry Pi 4)"
+	default "192.168.1.100"
+	help
+	  IPv4 address of the TCP server (e.g. your Raspberry Pi 4).
+
+config SERVER_PORT
+	int "TCP server port"
+	default 4242
+	range 1 65535
+	help
+	  Port number of the TCP server on the Raspberry Pi 4.
+
+source "$(ZEPHYR_BASE)/Kconfig.zephyr"
