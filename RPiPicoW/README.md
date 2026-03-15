@@ -2,7 +2,7 @@
 
 Zephyr application for **Raspberry Pi Pico W** that controls two LEDs. Communication is over **WiFi** via a **TCP/MQTT bridge** on a Raspberry Pi: the **Pico W Phone App** connects to the MQTT broker on the RPi, and the bridge forwards commands to the Pico W.
 
-Command format: `gpio,PIN,VAL` (PIN=0 or 1, VAL=0 or 1) to set the LEDs on **GP2** and **GP3**.
+Command format: `gpio,PIN,VAL` (PIN=0 or 1, VAL=0 or 1) to set the LEDs on **GP2** and **GP3**. Send `temp` to receive the current TMP36 temperature in °C.
 
 ## LED pins (hardware)
 
@@ -14,6 +14,30 @@ Command format: `gpio,PIN,VAL` (PIN=0 or 1, VAL=0 or 1) to set the LEDs on **GP2
 **GP0** and **GP1** are reserved for **UART** (console/debug at 115200 8N1). Do not use them for LEDs.
 
 Use a series resistor (e.g. 330 Ω) between each GPIO and the LED anode; LED cathode to GND.
+
+## TMP36 temperature sensor (ADC0)
+
+A **TMP36** analog temperature sensor can be added on **ADC0 (GP26)**. The firmware reads it via the RP2040’s 12‑bit ADC (3.3 V reference) and exposes temperature over TCP and on the CLI.
+
+### Wiring
+
+| Signal    | Pico W connection | Pin  |
+|----------|-------------------|-----|
+| TMP36 **Vs** (left)   | 3V3               | 36  |
+| TMP36 **Vout** (middle) | **GP26 (ADC0)** | **31** |
+| TMP36 **GND** (right) | GND               | 38  |
+
+- **Vout** must go to **GP26** only (ADC channel 0). Do not use 3V3 or 5V on Vout.
+
+### How it’s used
+
+- **On TCP connect:** The Pico sends a line like `Hello from Pico W, temp=24.5 C`.
+- **TCP command:** Send `temp` (newline-terminated) to get a reply `temp,24.5` (temperature in °C).
+- **CLI (UART):** Temperature is printed to the serial console every **10 seconds**, e.g. `temp=24.5 C` (UART0 at 115200 8N1 on GP0/GP1).
+
+### Formula
+
+Firmware converts ADC to voltage then to °C using: **temp (°C) = (Vout_V − 0.5) × 100**. Typical range is about −40°C to +125°C; 700 mV ≈ 20°C.
 
 ## Requirements
 
@@ -114,6 +138,9 @@ Flash: hold **BOOTSEL** while plugging in the Pico W, then run `west flash` (or 
 - **TCP build (`overlay-rpi4.conf`):**  
   1. Waits for network (DHCP, up to 30 s).  
   2. Connects to the TCP server at `CONFIG_SERVER_IP_ADDR` and `CONFIG_SERVER_PORT`.  
-  3. Sends `Hello from Pico W\n`, then stays connected and processes lines of the form `gpio,PIN,VAL`, sets the LEDs, and replies `ok\n`.
+  3. Sends `Hello from Pico W, temp=XX.X C` (if TMP36/ADC is enabled), then stays connected.  
+  4. Processes lines: `gpio,PIN,VAL` → sets LEDs, replies `ok`; `temp` → replies `temp,XX.X`.  
 
-**Console:** UART0 at **115200 8N1** on **GP0 (TX)** and **GP1 (RX)**. Connect a USB–serial adapter (and GND) to see `printk` / `LOG_*` output.
+- **TMP36 (optional):** If a TMP36 is wired to GP26, temperature is included in the hello message, reported on `temp` over TCP, and echoed to the UART console every 10 s.
+
+**Console:** UART0 at **115200 8N1** on **GP0 (TX)** and **GP1 (RX)**. Connect a USB–serial adapter (and GND) to see `printk` / `LOG_*` output and the periodic temperature line.
